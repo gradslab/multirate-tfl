@@ -4,7 +4,7 @@ Maryam Mahmood (NUST), Adeel Akhtar (NJIT), Usman Ali (De Montfort University)
 
 Project page: https://gradslab.github.io/multirate-tfl/
 
-Code, simulation and hardware results will be added here soon.
+The project page has the Crazyflie hardware videos, simulator-versus-hardware comparisons and the simulation results. Code will be added here soon.
 
 [![Simulation: takeoff and path convergence with the multirate observer](media/nominal_convergence_poster.png)](media/nominal_convergence.mp4)
 
