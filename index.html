@@ -4,63 +4,226 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Multirate Observer-Based TFL</title>
-<meta name="description" content="Transverse feedback linearization for quadrotors when position arrives much more slowly than the control rate: a fixed-gain observer, closed-loop guarantees, firmware-in-the-loop simulation and Crazyflie flights.">
+<meta name="description" content="Transverse feedback linearization for quadrotors when position arrives much more slowly than the control rate: a fixed-gain observer, local path-following guarantees, firmware-in-the-loop simulation and Crazyflie flights.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Multirate Observer-Based Path Following of Quadrotors via Transverse Feedback Linearization">
-<meta property="og:description" content="Position arrives six times slower than the controller runs. A fixed-gain observer fills the gap, and TFL keeps its guarantees. Crazyflie flights, simulator comparisons and code.">
-<meta property="og:image" content="https://gradslab.github.io/multirate-tfl/media/hw/circle_wide.jpg">
+<meta property="og:description" content="Position arrives six times slower than the controller runs. A fixed-gain observer fills the gap. Crazyflie flights and simulations show when it is needed.">
+<meta property="og:image" content="https://gradslab.github.io/multirate-tfl/media/hw/teaser.jpg">
 <meta property="og:url" content="https://gradslab.github.io/multirate-tfl/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#082674">
+<meta name="theme-color" content="#f6f6f3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 
-<header class="hero" id="top">
-  <video autoplay muted loop playsinline preload="auto" poster="media/hw/hero.jpg" aria-hidden="true"><source src="media/hw/hero.mp4" type="video/mp4"></video>
-  <div class="wrap hero-inner">
-    <p class="eyebrow">Crazyflie 2.1 &middot; Lighthouse &#8776; 43&nbsp;Hz &middot; TFL at 250&nbsp;Hz</p>
-    <h1>Multirate Observer-Based Path Following of Quadrotors via Transverse Feedback Linearization</h1>
-    <p class="tagline">Position arrives six times slower than the controller runs. An observer fills the gap, and TFL keeps its guarantees.</p>
-    <p class="authors"><span>Maryam Mahmood<sup>1</sup></span><span>Adeel Akhtar<sup>2</sup></span><span>Usman Ali<sup>3</sup></span></p>
-    <p class="affil"><sup>1</sup>National University of Sciences and Technology (NUST) &nbsp;&middot;&nbsp; <sup>2</sup>New Jersey Institute of Technology &nbsp;&middot;&nbsp; <sup>3</sup>De Montfort University</p>
-    <div class="btns">
-      <span class="btn btn-ghost is-disabled" aria-disabled="true" title="The paper will be linked here once it is available">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Paper &middot; coming soon</span>
-      <a class="btn" href="https://github.com/gradslab/multirate-tfl">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.7 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z" fill="currentColor"/></svg>Code</a>
-      <a class="btn btn-ghost" href="#drone">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Watch the flights</a>
-    </div>
-  </div>
-</header>
-
-<nav class="toc" aria-label="Chapters">
+<nav class="top" aria-label="Sections">
   <div class="wrap">
-    <a href="#gap"><b>01</b>The gap</a>
-    <a href="#idea"><b>02</b>The idea</a>
-    <a href="#drone"><b>03</b>On the drone</a>
-    <a href="#guarantee"><b>04</b>The guarantee</a>
-    <a href="#additions"><b>05</b>Added on the drone</a>
-    <a href="#simvsdrone"><b>06</b>Simulator vs. drone</a>
-    <a href="#simulation"><b>07</b>In simulation</a>
-    <a href="#code">Code</a>
+    <a href="#drone">Flights</a><a href="#law">The law alone</a><a href="#how">How it works</a><a href="#additions">On the drone</a><a href="#simulation">Simulation</a><a href="#code">Code</a>
   </div>
 </nav>
 
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Multirate Observer-Based Path Following of Quadrotors via Transverse Feedback Linearization</h1>
+    <p class="authors"><span>Maryam Mahmood<sup>1</sup></span><span>Adeel Akhtar<sup>2</sup></span><span>Usman Ali<sup>3</sup></span></p>
+    <p class="affil"><sup>1</sup>National University of Sciences and Technology (NUST) &nbsp;&middot;&nbsp; <sup>2</sup>New Jersey Institute of Technology &nbsp;&middot;&nbsp; <sup>3</sup>De Montfort University</p>
+    <div class="btns">
+      <span class="btn off" aria-disabled="true" title="The paper will be linked here once it is available"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Paper, coming soon</span>
+      <a class="btn solid" href="https://github.com/gradslab/multirate-tfl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.7 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z" fill="currentColor"/></svg>Code</a>
+      <a class="btn" href="#drone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>Flights</a>
+    </div>
+    <figure class="teaser">
+      <video class="clip" muted loop playsinline preload="none" poster="media/hw/teaser.jpg" aria-label="Circle with 2.5x poles: the observer version flies on, the version on held measurements is handed back after 3 s"><source src="media/hw/teaser.mp4" type="video/mp4"></video>
+      <figcaption>Same drone, same TFL law, same poles (2.5x). With the observer, the drone flies the whole plan. On held measurements, it is handed back to the stock controller after 3&nbsp;s.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section class="tldr" aria-label="Summary">
+  <div class="wrap">
+    <div><h2>The problem</h2><p>Transverse feedback linearization (TFL) needs position and velocity at every control step, <b>250 times a second</b>. On the drone, position arrives about <b>43 times a second</b>, and velocity is not measured.</p></div>
+    <div><h2>The idea</h2><p>An observer <b>predicts both every 1&nbsp;ms</b> from the commanded thrust and the attitude, and corrects itself when a new position arrives. In the ideal model, it keeps TFL's local path-following guarantee.</p></div>
+    <div><h2>The result</h2><p>With faster poles, the observer completed <b>4 of 4 flights</b>, 3.8-4.7&nbsp;mm from the path. Held measurements completed <b>0 of 4</b>.</p></div>
+  </div>
+</section>
+
 <main>
 
-<!-- ============================== 01 THE GAP ============================== -->
-<section id="gap" class="chapter">
+<section id="drone">
   <div class="wrap">
-    <p class="kicker"><span class="n">01</span>The gap</p>
-    <h2 class="headline">TFL needs the whole state every 4&nbsp;ms. Position arrives about every 23.</h2>
-    <figure class="figbox scroll-x reveal" style="margin:0">
+    <p class="kicker">Flights</p>
+    <h2 class="headline">With faster poles, only the observer version completes its flights.</h2>
+    <div class="score">
+      <div class="obs"><b>7 / 7</b><span>flights completed with the observer, TFL at 250&nbsp;Hz</span></div>
+      <div class="held"><b>4 / 9</b><span>completed on held measurements, TFL at 250&nbsp;Hz</span></div>
+      <div class="each"><b>0 / 3</b><span>completed with TFL at the measurement rate, about 43&nbsp;Hz</span></div>
+    </div>
+    <p class="note">The 19 comparison flights of 17&nbsp;December 2026, as in the paper. Each position was used once, and no noise was added. In each comparison, the controllers had the same TFL law, gains and additions.</p>
+
+    <div class="block">
+      <h3>Faster poles, 2x and 2.5x</h3>
+      <figure class="player" data-player>
+        <div class="bar"><div class="seg" role="tablist" aria-label="Circle with faster poles, observer and held measurements side by side, view"><button role="tab" aria-selected="true" data-src="media/hw/circle_25x_wide">2.5x</button><button role="tab" aria-selected="false" data-src="media/hw/circle_2x_wide">2x</button><button role="tab" aria-selected="false" data-src="media/hw/circle_25x_close">2.5x, close-up</button><button role="tab" aria-selected="false" data-src="media/hw/circle_2x_close">2x, close-up</button></div><div class="tags"><span class="tag">Moving target <i>along the path</i></span><span class="tag">Motor-lag lead <i>roll and pitch</i></span></div></div>
+        <video class="clip" muted loop playsinline preload="none" poster="media/hw/circle_25x_wide.jpg" aria-label="Circle with faster poles, observer and held measurements side by side"><source src="media/hw/circle_25x_wide.mp4" type="video/mp4"></video>
+        <div class="legend"><span><i class="sw dash"></i>prescribed path</span><span><i class="sw flown"></i>flown with TFL</span><span><i class="sw x">&times;</i>handed back</span><span><i class="sw roll"></i>roll rate</span><span><i class="sw pitch"></i>pitch rate</span><span><i class="sw limit"></i>60&nbsp;&deg;/s limit</span><span>the last 1.5&nbsp;s before a hand-back are repeated at &frac14; speed</span></div>
+        <figcaption>0.8&nbsp;m circle at 0.2&nbsp;m/s. With faster poles and the lead, the path error with the observer fell from 9.8 to 3.8-4.7&nbsp;mm. Faster poles also amplify errors in the position and velocity that the law receives.</figcaption>
+      </figure>
+      <div class="outcomes">
+        <div class="oc obs"><b>Observer, 250&nbsp;Hz</b><span><strong>4 / 4</strong> completed, 3.8-4.7&nbsp;mm from the path</span></div>
+        <div class="oc held"><b>Held measurements, 250&nbsp;Hz</b><span><strong>0 / 4</strong>, handed back after 9.5 and 11.5&nbsp;s at 2x, 3.1 and 3.2&nbsp;s at 2.5x</span></div>
+        <div class="oc each"><b>Measurement-rate TFL, 43&nbsp;Hz</b><span>not flown at these poles</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Slower poles, 1.5x: circle</h3>
+      <figure class="player" data-player>
+        <div class="bar"><div class="seg" role="tablist" aria-label="Circle at 1.5x poles, observer, measurement-rate TFL and two flights on held measurements, view"><button role="tab" aria-selected="true" data-src="media/hw/circle_15x_wide">Whole path</button><button role="tab" aria-selected="false" data-src="media/hw/circle_15x_close">Close-up</button></div><div class="tags"><span class="tag">Moving target <i>along the path</i></span></div></div>
+        <video class="clip" muted loop playsinline preload="none" poster="media/hw/circle_15x_wide.jpg" aria-label="Circle at 1.5x poles, observer, measurement-rate TFL and two flights on held measurements"><source src="media/hw/circle_15x_wide.mp4" type="video/mp4"></video>
+        <div class="legend"><span><i class="sw dash"></i>prescribed path</span><span><i class="sw flown"></i>flown with TFL</span><span><i class="sw x">&times;</i>handed back</span><span><i class="sw roll"></i>roll rate</span><span><i class="sw pitch"></i>pitch rate</span><span><i class="sw limit"></i>60&nbsp;&deg;/s limit</span><span>the last 1.5&nbsp;s before a hand-back are repeated at &frac14; speed</span></div>
+        <figcaption>With slower poles and clean Lighthouse positions, holding the last measurement is often enough. Held was flown twice at this setting: flight 1 was handed back after 10.1&nbsp;s, and flight 2 completed, slightly closer to the path than the observer.</figcaption>
+      </figure>
+      <div class="outcomes">
+        <div class="oc obs"><b>Observer, 250&nbsp;Hz</b><span><strong>1 / 1</strong> completed, 9.8&nbsp;mm from the path</span></div>
+        <div class="oc held"><b>Held measurements, 250&nbsp;Hz</b><span><strong>1 / 2</strong> completed, flight 1 handed back after 10.1&nbsp;s, flight 2 at 5.5&nbsp;mm from the path</span></div>
+        <div class="oc each"><b>Measurement-rate TFL, 43&nbsp;Hz</b><span><strong>0 / 1</strong>, handed back after 19.2&nbsp;s</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Slower poles, 1.5x: vertical sine</h3>
+      <figure class="player" data-player>
+        <div class="bar"><div class="seg" role="tablist" aria-label="Vertical sine at 1.5x poles, three controllers side by side, view"><button role="tab" aria-selected="true" data-src="media/hw/sine_15x_wide">Whole path</button></div><div class="tags"><span class="tag">Moving target <i>along the path</i></span></div></div>
+        <video class="clip" muted loop playsinline preload="none" poster="media/hw/sine_15x_wide.jpg" aria-label="Vertical sine at 1.5x poles, three controllers side by side"><source src="media/hw/sine_15x_wide.mp4" type="video/mp4"></video>
+        <div class="legend"><span><i class="sw dash"></i>prescribed path</span><span><i class="sw flown"></i>flown with TFL</span><span><i class="sw x">&times;</i>handed back</span><span><i class="sw roll"></i>roll rate</span><span><i class="sw pitch"></i>pitch rate</span><span><i class="sw limit"></i>60&nbsp;&deg;/s limit</span><span>the last 1.5&nbsp;s before a hand-back are repeated at &frac14; speed</span></div>
+        <figcaption>15&nbsp;cm sine in the vertical plane along 0.8&nbsp;m, three passes in 18&nbsp;s.</figcaption>
+      </figure>
+      <div class="outcomes">
+        <div class="oc obs"><b>Observer, 250&nbsp;Hz</b><span><strong>1 / 1</strong> completed, 9.1&nbsp;mm from the path</span></div>
+        <div class="oc held"><b>Held measurements, 250&nbsp;Hz</b><span><strong>1 / 1</strong> completed, 7.6&nbsp;mm from the path</span></div>
+        <div class="oc each"><b>Measurement-rate TFL, 43&nbsp;Hz</b><span><strong>0 / 2</strong>, handed back after 2.1&nbsp;s, the second flight was not logged</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Start 10&nbsp;cm above the circle, 1.5x</h3>
+      <figure class="player" data-player>
+        <div class="bar"><div class="seg" role="tablist" aria-label="Start 10 cm above the circle, observer and held measurements side by side, view"><button role="tab" aria-selected="true" data-src="media/hw/above_15x_wide">Whole path</button><button role="tab" aria-selected="false" data-src="media/hw/above_15x_close">Close-up</button></div><div class="tags"><span class="tag">Moving target <i>along the path</i></span></div></div>
+        <video class="clip" muted loop playsinline preload="none" poster="media/hw/above_15x_wide.jpg" aria-label="Start 10 cm above the circle, observer and held measurements side by side"><source src="media/hw/above_15x_wide.mp4" type="video/mp4"></video>
+        <div class="legend"><span><i class="sw dash"></i>prescribed path</span><span><i class="sw flown"></i>flown with TFL</span><span><i class="sw band"></i>within &plusmn;10&nbsp;mm in height</span><span>the first 3&nbsp;s are repeated at &frac14; speed</span></div>
+        <figcaption>The first 10&nbsp;s after the takeover, because this test asks how the drone reaches the path. With the observer, the height error stays within 10&nbsp;mm from 1.2&nbsp;s in this window. On held measurements, the drone swings up and down and needs 3.6&nbsp;s, and 6.7&nbsp;s in a second flight. All three flights completed. After 10&nbsp;s, held was slightly closer to the circle, 6.0-6.2&nbsp;mm against 7.1&nbsp;mm (RMS), and the height error with the observer once reached 12.9&nbsp;mm.</figcaption>
+      </figure>
+      <div class="outcomes">
+        <div class="oc obs"><b>Observer, 250&nbsp;Hz</b><span><strong>1 / 1</strong> completed, within 10&nbsp;mm from 1.2&nbsp;s in the first 10&nbsp;s</span></div>
+        <div class="oc held"><b>Held measurements, 250&nbsp;Hz</b><span><strong>2 / 2</strong> completed, within 10&nbsp;mm from 3.6 and 6.7&nbsp;s</span></div>
+        <div class="oc each"><b>Measurement-rate TFL, 43&nbsp;Hz</b><span>not flown from this start</span></div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>All comparison flights</h3>
+      <div class="table-wrap">
+        <table class="results">
+          <thead><tr><th>Setting</th><th>Observer</th><th>Held</th><th>43&nbsp;Hz</th></tr></thead>
+          <tbody>
+            <tr><td>Circle, 1.5x poles</td><td class="num">1/1 (9.8&nbsp;mm)</td><td class="num">1/2 (5.5&nbsp;mm, 10.1&nbsp;s)</td><td class="num">0/1 (19.2&nbsp;s)</td></tr>
+            <tr><td>Sine, 1.5x poles</td><td class="num">1/1 (9.1&nbsp;mm)</td><td class="num">1/1 (7.6&nbsp;mm)</td><td class="num">0/2 (2.1&nbsp;s)<sup>*</sup></td></tr>
+            <tr><td>Start 10&nbsp;cm above, 1.5x poles</td><td class="num">1/1 (1.2&nbsp;s)<sup>&dagger;</sup></td><td class="num">2/2 (3.6, 6.7&nbsp;s)<sup>&dagger;</sup></td><td class="num">-</td></tr>
+            <tr><td>Circle, 2x poles and lead</td><td class="num">2/2 (4.7, 4.2&nbsp;mm)</td><td class="num">0/2 (9.5, 11.5&nbsp;s)</td><td class="num">-</td></tr>
+            <tr><td>Circle, 2.5x poles and lead</td><td class="num">2/2 (4.6, 3.8&nbsp;mm)</td><td class="num">0/2 (3.1, 3.2&nbsp;s)</td><td class="num">-</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Completed / flown. In parentheses: the RMS distance from the path of completed flights, or the time under TFL before the drone was handed back to the stock controller. <sup>*</sup>One of the two flights was not logged. The operator reported its hand-back. <sup>&dagger;</sup>Time until the height error stayed within 10&nbsp;mm in the first 10&nbsp;s. Times shown in the videos can differ from the table by 0.1&nbsp;s.</p>
+      <details>
+        <summary>Flight setup</summary>
+        <dl class="specs">
+          <div><dt>Vehicle</dt><dd>Crazyflie 2.1 Brushless, 40&nbsp;g, Lighthouse deck</dd></div>
+          <div><dt>Positions</dt><dd>Lighthouse, about 43&nbsp;Hz, gaps up to 0.25&nbsp;s, no added noise</dd></div>
+          <div><dt>Attitude</dt><dd>onboard Kalman filter, body rates from the gyroscope</dd></div>
+          <div><dt>Control</dt><dd>TFL in the firmware at 250&nbsp;Hz, the observer predicts at 1&nbsp;kHz</dd></div>
+          <div><dt>Poles</dt><dd>toward the path and in yaw, the paper's design poles times 1.5, 2 or 2.5. Along the path, four poles at -4 times the same factor</dd></div>
+          <div><dt>Takeover</dt><dd>the stock controller takes off and hovers, then TFL takes over in the air</dd></div>
+          <div><dt>Safety</dt><dd>handed back to the stock controller above 10&deg; tilt or 60&nbsp;&deg;/s body rate, or outside a 0.4&nbsp;m box around the path</dd></div>
+          <div><dt>Model mass</dt><dd>from the hover thrust just before the takeover, 40.2-41.0&nbsp;g</dd></div>
+          <div><dt>Circle</dt><dd>0.8&nbsp;m across, 0.6&nbsp;m high, 0.2&nbsp;m/s</dd></div>
+          <div><dt>Sine</dt><dd>vertical x-z plane, 15&nbsp;cm amplitude, one 0.8&nbsp;m wave, 6&nbsp;s each way</dd></div>
+          <div><dt>Held</dt><dd>TFL at 250&nbsp;Hz on the last position and the difference of the last two</dd></div>
+          <div><dt>43&nbsp;Hz</dt><dd>TFL only when a new position arrives, or after 28&nbsp;ms without one. Thrust and torques are held in between</dd></div>
+          <div><dt>Distance</dt><dd>RMS from the path, from 3&nbsp;s after the takeover, measured with the same Lighthouse system</dd></div>
+        </dl>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="law" class="band">
+  <div class="wrap">
+    <p class="kicker">The law alone</p>
+    <h2 class="headline">With the paper's law alone, the drone returns to the circle nearly as fast as the ideal model predicts.</h2>
+    <img class="figimg" src="media/fig/attraction_paper_law.png" alt="Height error after TFL takes over 11 cm above and 10 cm below the circle, against the curve of the ideal model; below, the distance from the circle from 3 s to 20 s, RMS 9.8 mm and 5.1 mm." loading="lazy">
+    <p class="note">Only the torque trim was added. TFL takes over 11&nbsp;cm above or 10&nbsp;cm below the circle, with the observer, 1.5x poles and the speed along the path set to zero. <b>10% of the height error is left after 0.58 and 0.59&nbsp;s</b> (ideal model 0.50&nbsp;s). The drone then stays <b>5-10&nbsp;mm</b> from the circle (RMS). The overshoot is 42% and 19%, against 14% in the ideal model. The motors' lag, which the model leaves out, is one likely reason. Flown on 14&nbsp;December, when the firmware could still use the same position twice.</p>
+    <div class="block">
+      <figure class="player" data-player>
+        <div class="bar"><div class="seg" role="tablist" aria-label="Start 10 cm above and below the circle, view"><button role="tab" aria-selected="true" data-src="media/hw/attraction_wide">Whole circle</button><button role="tab" aria-selected="false" data-src="media/hw/attraction_close">Close-up</button></div><div class="tags"><span class="tag">Motor-lag lead <i>roll and pitch</i></span></div></div>
+        <video class="clip" muted loop playsinline preload="none" poster="media/hw/attraction_wide.jpg" aria-label="Start 10 cm above and below the circle"><source src="media/hw/attraction_wide.mp4" type="video/mp4"></video>
+        <div class="legend"><span><i class="sw dash"></i>prescribed path</span><span><i class="sw flown"></i>flown with TFL</span><span><i class="sw theo"></i>ideal model, same start</span><span>the first 2&nbsp;s are repeated at &frac14; speed</span></div>
+        <figcaption>The same two starts on camera, flown with the motor-lag lead. The two flights above were not filmed.</figcaption>
+      </figure>
+    </div>
+    <div class="two">
+      <div><h3>Why a moving target</h3><p>With the paper's law at 0.2&nbsp;m/s, the drone stayed 2-3&nbsp;cm from the circle but reached at most about 20% of that speed. These were three flights without added noise, with along-path poles at -4, because -3 tripped the safety limits. The comparison flights therefore follow a target point that moves along the path.</p></div>
+      <div><h3>What the theorem covers</h3><p>The ideal model, with a constant speed along the path. For the moving target, a corollary covers the distance from the path, but not the motion along it. The torque trim and the lead count only as bounded errors, and the motors' lag is outside.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2 class="headline">Predict with the thrust you command. Correct when a position arrives.</h2>
+    <div class="fig scroll">
+<svg viewBox="0 0 1000 300" role="img" aria-label="Position samples at about 43 Hz and fast attitude feed the observer, which predicts every 1 ms from the thrust command and attitude and corrects at each sample; its estimates feed the TFL law, which commands thrust and torques to the quadrotor.">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g fill="currentColor" font-family="Inter, system-ui, sans-serif">
+          <rect x="10" y="60" width="180" height="74" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+          <text x="100" y="92" text-anchor="middle" font-size="15" font-weight="600">Position sensor</text>
+          <text x="100" y="114" text-anchor="middle" font-size="12.5" font-family="JetBrains Mono, monospace" fill-opacity=".72">Lighthouse &#8776; 43 Hz</text>
+          <rect x="10" y="206" width="180" height="74" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+          <text x="100" y="238" text-anchor="middle" font-size="15" font-weight="600">Inertial sensors</text>
+          <text x="100" y="260" text-anchor="middle" font-size="12.5" font-family="JetBrains Mono, monospace" fill-opacity=".72">attitude, rates: fast</text>
+          <rect x="270" y="60" width="250" height="120" rx="12" fill="#0B4FA0" fill-opacity=".09" stroke="#0B4FA0"/>
+          <text x="395" y="92" text-anchor="middle" font-size="16" font-weight="600">Observer</text>
+          <text x="395" y="117" text-anchor="middle" font-size="13" fill-opacity=".85">predicts every 1 ms from</text>
+          <text x="395" y="135" text-anchor="middle" font-size="13" fill-opacity=".85">thrust and attitude,</text>
+          <text x="395" y="159" text-anchor="middle" font-size="13" fill-opacity=".85">corrects at each sample</text>
+          <rect x="600" y="60" width="170" height="120" rx="12" fill="#16202f" fill-opacity=".05" stroke="#16202f" stroke-opacity=".6"/>
+          <text x="685" y="102" text-anchor="middle" font-size="16" font-weight="600">TFL law</text>
+          <text x="685" y="126" text-anchor="middle" font-size="13" fill-opacity=".85">not redesigned,</text>
+          <text x="685" y="144" text-anchor="middle" font-size="13" fill-opacity=".85">at 250 Hz</text>
+          <rect x="850" y="60" width="140" height="120" rx="12" fill="#16202f" fill-opacity=".05" stroke="#16202f" stroke-opacity=".6"/>
+          <text x="920" y="114" text-anchor="middle" font-size="16" font-weight="600">Quadrotor</text>
+          <text x="920" y="136" text-anchor="middle" font-size="12.5" font-family="JetBrains Mono, monospace" fill-opacity=".72">Crazyflie 2.1</text>
+          <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+            <line x1="190" y1="97" x2="266" y2="97"/><line x1="520" y1="120" x2="596" y2="120"/><line x1="770" y1="120" x2="846" y2="120"/>
+            <path d="M685 60V30H430V56"/><path d="M190 243H360V184"/><path d="M360 243H660V184"/>
+          </g>
+          <text x="228" y="88" text-anchor="middle" font-size="12" fill-opacity=".72">positions</text>
+          <text x="558" y="111" text-anchor="middle" font-size="12" fill-opacity=".72">estimates</text>
+          <text x="808" y="97" text-anchor="middle" font-size="12" fill-opacity=".72">thrust,</text>
+          <text x="808" y="111" text-anchor="middle" font-size="12" fill-opacity=".72">torques</text>
+          <text x="557" y="22" text-anchor="middle" font-size="12" fill-opacity=".72">thrust command</text>
+          <text x="510" y="236" text-anchor="middle" font-size="12" fill-opacity=".72">attitude and body rates</text>
+        </g>
+      </svg>
+    </div>
+    <p class="note">In the ideal model, the path stays invariant and locally exponentially attractive with the observer in the loop. The fixed gains are explicit and certified for bounded sampling jitter. The analysis assumes ideal actuators and continuous-time control, so the motors' lag and the 250&nbsp;Hz implementation are not covered.</p>
+    <div class="fig scroll">
 <!--SVG:gap-->
-<svg viewBox="0 0 1000 376" role="img" aria-label="Between Lighthouse samples, the law on each measurement runs only at the samples, the 250 Hz law on the held sample uses a position that goes stale, and the observer predicts the position every 4 ms.">
+<svg viewBox="0 0 1000 376" role="img" aria-label="Between Lighthouse samples, the law on each measurement runs only at the samples, the 250 Hz law on the held sample uses a position that goes stale, and the observer predicts the position every 1 ms.">
 <g font-family="Inter, system-ui, sans-serif" fill="currentColor">
 <rect x="746.8" y="10" width="18" height="304" rx="4" style="fill:var(--c-each);fill-opacity:.10"/>
 <text x="16" y="56" font-size="14.5" font-weight="600">On each measurement</text>
@@ -187,166 +350,18 @@
 <text x="755.8" y="360" font-size="11.5" text-anchor="middle" style="fill:var(--c-held)">missed sample</text>
 </g></svg>
 <!--/SVG:gap-->
-    </figure>
-    <p class="cap">Lighthouse samples (dots) arrive about every 23&nbsp;ms and sometimes drop out. Between them the law sees a frozen command, a stale position, or a prediction.</p>
+    </div>
+    <p class="note">Lighthouse samples (dark dots) arrive about every 23&nbsp;ms and sometimes drop out. Between them, the law sees a frozen command, a stale position, or a prediction.</p>
   </div>
 </section>
 
-<!-- ============================== 02 THE IDEA ============================== -->
-<section id="idea" class="chapter tint">
+<section id="additions" class="band">
   <div class="wrap">
-    <p class="kicker"><span class="n">02</span>The idea</p>
-    <h2 class="headline">Predict with the thrust you command. Correct when a sample arrives.</h2>
-    <figure class="figbox scroll-x reveal" style="margin:0">
-      <svg viewBox="0 0 1000 300" role="img" aria-label="Position samples at about 43 Hz and fast attitude feed the observer, which predicts every 4 ms from the thrust command and attitude and corrects at each sample; its estimates feed the unchanged TFL law, which commands thrust and torques to the quadrotor.">
-        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
-        <g fill="currentColor" font-family="Inter, system-ui, sans-serif">
-          <rect x="10" y="60" width="180" height="74" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35"/>
-          <text x="100" y="92" text-anchor="middle" font-size="15" font-weight="600">Position sensor</text>
-          <text x="100" y="114" text-anchor="middle" font-size="12.5" font-family="JetBrains Mono, monospace" fill-opacity=".72">Lighthouse &#8776; 43 Hz</text>
-          <rect x="10" y="206" width="180" height="74" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35"/>
-          <text x="100" y="238" text-anchor="middle" font-size="15" font-weight="600">Inertial sensors</text>
-          <text x="100" y="260" text-anchor="middle" font-size="12.5" font-family="JetBrains Mono, monospace" fill-opacity=".72">attitude, rates: fast</text>
-          <rect x="270" y="60" width="250" height="120" rx="12" fill="#9681D9" fill-opacity=".16" stroke="#9681D9"/>
-          <text x="395" y="92" text-anchor="middle" font-size="16" font-weight="600">Observer</text>
-          <text x="395" y="117" text-anchor="middle" font-size="13" fill-opacity=".85">predicts every 4 ms from</text>
-          <text x="395" y="135" text-anchor="middle" font-size="13" fill-opacity=".85">thrust and attitude,</text>
-          <text x="395" y="159" text-anchor="middle" font-size="13" fill-opacity=".85">corrects at each sample</text>
-          <rect x="600" y="60" width="170" height="120" rx="12" fill="#3365CA" fill-opacity=".12" stroke="#3365CA"/>
-          <text x="685" y="102" text-anchor="middle" font-size="16" font-weight="600">TFL law</text>
-          <text x="685" y="126" text-anchor="middle" font-size="13" fill-opacity=".85">unchanged,</text>
-          <text x="685" y="144" text-anchor="middle" font-size="13" fill-opacity=".85">at 250 Hz</text>
-          <rect x="850" y="60" width="140" height="120" rx="12" fill="#2C7B91" fill-opacity=".14" stroke="#2C7B91"/>
-          <text x="920" y="114" text-anchor="middle" font-size="16" font-weight="600">Quadrotor</text>
-          <text x="920" y="136" text-anchor="middle" font-size="12.5" font-family="JetBrains Mono, monospace" fill-opacity=".72">Crazyflie 2.1</text>
-          <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#arr)">
-            <line x1="190" y1="97" x2="266" y2="97"/><line x1="520" y1="120" x2="596" y2="120"/><line x1="770" y1="120" x2="846" y2="120"/>
-            <path d="M685 60V30H430V56"/><path d="M190 243H360V184"/><path d="M360 243H660V184"/>
-          </g>
-          <text x="228" y="88" text-anchor="middle" font-size="12" fill-opacity=".72">positions</text>
-          <text x="558" y="111" text-anchor="middle" font-size="12" fill-opacity=".72">estimates</text>
-          <text x="808" y="97" text-anchor="middle" font-size="12" fill-opacity=".72">thrust,</text>
-          <text x="808" y="111" text-anchor="middle" font-size="12" fill-opacity=".72">torques</text>
-          <text x="557" y="22" text-anchor="middle" font-size="12" fill-opacity=".72">thrust command</text>
-          <text x="510" y="236" text-anchor="middle" font-size="12" fill-opacity=".72">attitude and body rates</text>
-        </g>
-      </svg>
-    </figure>
-    <div class="steps">
-      <div class="step reveal"><span class="k">Predict</span><p>Every 4&nbsp;ms, from the commanded thrust along the measured attitude.</p></div>
-      <div class="step reveal"><span class="k">Correct</span><p>At each sample, with explicit fixed gains, certified for bounded sampling jitter.</p></div>
-      <div class="step reveal"><span class="k">Guarantee</span><p>With the observer in the loop, the path stays invariant and exponentially attractive.</p></div>
-    </div>
-    <p class="cap">The analysis assumes ideal actuators: the motors' lag is not covered.</p>
-  </div>
-</section>
-
-<!-- ============================== 03 ON THE DRONE ============================== -->
-<section id="drone" class="chapter">
-  <div class="wrap">
-    <p class="kicker"><span class="n">03</span>On the drone</p>
-    <h2 class="headline">Same law, same drone. Only the observer version finishes.</h2>
-    <div class="score reveal">
-      <div class="yes"><b>7 / 7</b><span>flights completed with the observer</span></div>
-      <div class="no"><b>0 / 15</b><span>flights completed without it, on each measurement or at 250&nbsp;Hz on the held one</span></div>
-    </div>
-    <p class="cap">Circle and sine, position mode only (no integral, no lead). With them as well: 12&nbsp;/&nbsp;12 against 0&nbsp;/&nbsp;24.</p>
-
-    <h3>Circle</h3>
-    <div class="player reveal" data-player>
-      <div class="bar">
-        <div class="seg" role="tablist" aria-label="Circle view">
-          <button role="tab" aria-selected="true" data-src="media/hw/circle_wide" data-legend="path">Whole path</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/circle_close" data-legend="path">Close-up</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/circle_plot" data-legend="plot">Top view</button>
-        </div>
-        <div class="badges"><span class="badge add">Position mode <i>&middot; along the path only</i></span></div>
-      </div>
-      <video class="media" controls muted playsinline preload="none" poster="media/hw/circle_wide.jpg" aria-label="Circle flights, three controllers side by side"><source src="media/hw/circle_wide.mp4" type="video/mp4"></video>
-      <div class="legend" data-legend-box></div>
-      <p class="cap">0.8&nbsp;m circle at 0.2&nbsp;m/s. Without the observer the drone rocks harder and harder until the 60&nbsp;&deg;/s limit hands it back.</p>
-    </div>
-    <div class="outcomes">
-      <div class="oc"><b>With the observer</b><span><span class="ok">4 / 4</span> completed &middot; 7&ndash;11&nbsp;mm from the path</span></div>
-      <div class="oc"><b>On each measurement</b><span><span class="bad">0 / 4</span> &middot; handed back after 1.2&ndash;3.7&nbsp;s</span></div>
-      <div class="oc"><b>250&nbsp;Hz, held measurement</b><span><span class="bad">0 / 5</span> &middot; handed back after 4.5&ndash;9.2&nbsp;s</span></div>
-    </div>
-
-    <h3>Vertical sine</h3>
-    <div class="player reveal" data-player>
-      <div class="bar">
-        <div class="seg" role="tablist" aria-label="Sine view">
-          <button role="tab" aria-selected="true" data-src="media/hw/sine_wide" data-legend="path">Whole path</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/sine_close" data-legend="path">Close-up</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/sine_plot" data-legend="plot">Path plot</button>
-        </div>
-        <div class="badges"><span class="badge add">Position mode <i>&middot; along the path only</i></span></div>
-      </div>
-      <video class="media" controls muted playsinline preload="none" poster="media/hw/sine_wide.jpg" aria-label="Vertical sine flights, three controllers side by side"><source src="media/hw/sine_wide.mp4" type="video/mp4"></video>
-      <div class="legend" data-legend-box></div>
-      <p class="cap">15&nbsp;cm sine in the vertical plane, swept back and forth along 0.8&nbsp;m.</p>
-    </div>
-    <div class="outcomes">
-      <div class="oc"><b>With the observer</b><span><span class="ok">3 / 3</span> completed &middot; 7.7&ndash;8.8&nbsp;mm from the path</span></div>
-      <div class="oc"><b>On each measurement</b><span><span class="bad">0 / 3</span> &middot; handed back after 0.3&ndash;1.0&nbsp;s</span></div>
-      <div class="oc"><b>250&nbsp;Hz, held measurement</b><span><span class="bad">0 / 3</span> &middot; handed back after 5.0 and 5.5&nbsp;s; one log cut at 11&nbsp;s</span></div>
-    </div>
-
-    <details>
-      <summary>Flight setup</summary>
-      <dl class="specs">
-        <div><dt>Vehicle</dt><dd>Crazyflie 2.1 Brushless, Lighthouse deck</dd></div>
-        <div><dt>Positions</dt><dd>Lighthouse fixes, &#8776;&nbsp;43&nbsp;Hz, dropouts of &#8776;&nbsp;0.1&nbsp;s, no added noise</dd></div>
-        <div><dt>Control</dt><dd>TFL in the firmware at 250&nbsp;Hz; poles 1.5&times; the paper's design</dd></div>
-        <div><dt>Takeover</dt><dd>stock controller takes off and hovers; TFL takes over in the air</dd></div>
-        <div><dt>Safety</dt><dd>hand-back to the stock controller above 60&nbsp;&deg;/s body rate</dd></div>
-        <div><dt>Model mass</dt><dd>from the hover thrust just before the takeover</dd></div>
-        <div><dt>Circle</dt><dd>0.8&nbsp;m across, 0.6&nbsp;m high, 0.2&nbsp;m/s</dd></div>
-        <div><dt>Sine</dt><dd>x&ndash;z plane, 15&nbsp;cm amplitude, one 0.8&nbsp;m wave, 6&nbsp;s each way</dd></div>
-        <div><dt>In every flight</dt><dd>a constant torque trim: the stock controller's mean torque before the takeover</dd></div>
-        <div><dt>Controllers</dt><dd>observer: TFL on its estimates; each measurement: TFL only when a sample arrives; held: TFL at 250&nbsp;Hz on the last sample and the difference of the last two</dd></div>
-      </dl>
-    </details>
-  </div>
-</section>
-
-<!-- ============================== 04 THE GUARANTEE ============================== -->
-<section id="guarantee" class="chapter tint">
-  <div class="wrap">
-    <p class="kicker"><span class="n">04</span>The guarantee</p>
-    <h2 class="headline">With the paper's law, the drone is pulled onto the path as the theorem predicts.</h2>
-    <div class="bar"><span></span><div class="badges"><span class="badge ok">&#10003; Paper's law <i>&middot; no position mode, integral or lead</i></span></div></div>
-    <img class="figimg reveal" src="media/fig/attraction_paper_law.png" alt="Height error after TFL takes over 11 cm above and 10 cm below the circle, against the theorem's curve; below, the distance from the circle from 3 s to 20 s, RMS 9.8 mm and 5.1 mm." loading="lazy">
-    <p class="cap">TFL takes over 10&nbsp;cm above or below the circle. <b>10&nbsp;% in 0.58&nbsp;s</b> (theorem 0.50&nbsp;s), then <b>5&ndash;10&nbsp;mm</b> from the circle. The extra overshoot appears in the simulator too, once the motors' lag is modelled.</p>
-
-    <div class="player reveal" data-player style="margin-top:34px">
-      <div class="bar">
-        <div class="seg" role="tablist" aria-label="Attraction view">
-          <button role="tab" aria-selected="true" data-src="media/hw/attraction_wide" data-legend="attract">Whole circle</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/attraction_close" data-legend="attract">Close-up</button>
-        </div>
-        <div class="badges"><span class="badge add">Motor-lag lead <i>&middot; all channels</i></span></div>
-      </div>
-      <video class="media" controls muted playsinline preload="none" poster="media/hw/attraction_wide.jpg" aria-label="Attraction from 10 cm above and below the circle"><source src="media/hw/attraction_wide.mp4" type="video/mp4"></video>
-      <div class="legend" data-legend-box></div>
-      <p class="cap">The same two starts on camera, flown with the motor-lag lead (the flights above were not filmed).</p>
-    </div>
-
-    <div class="why">
-      <div><span class="k">Along the path</span><p>The law sets speed, not position, so the drone drifts slowly along the circle (&#8776;&nbsp;60&nbsp;cm in 20&nbsp;s) while staying on it.</p></div>
-      <div><span class="k">Why the held version fails</span><p>At rest (simulation) it survives, with about 60&nbsp;% overshoot against the observer's 25&nbsp;%. Moving along the path it hands back: 0&nbsp;/&nbsp;8 on the drone, 0&nbsp;/&nbsp;2 in simulation.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 05 ADDITIONS ============================== -->
-<section id="additions" class="chapter">
-  <div class="wrap">
-    <p class="kicker"><span class="n">05</span>Added on the drone</p>
-    <h2 class="headline">Engineering on top of the paper's law, and outside its theorems.</h2>
-    <figure class="figbox scroll-x reveal" style="margin:0">
+    <p class="kicker">Added on the drone</p>
+    <h2 class="headline">Three additions on top of the paper's law, outside its theorems.</h2>
+    <div class="fig scroll">
 <!--SVG:coverage-->
-<svg viewBox="0 0 1000 318" role="img" aria-label="The theorems cover the observer and the TFL law with ideal actuators. Position mode feeds only the along-path channel; the off-path integral feeds the off-path channels; the torque trim and the motor-lag lead sit between the law and the motors and change the torques of every channel.">
+<svg viewBox="0 44 1000 274" role="img" aria-label="The theorems cover the observer and the TFL law with ideal actuators. The moving target feeds only the along-path channel. The torque trim and the motor-lag lead sit between the law and the motors and change the torques.">
 <defs><marker id="arrC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker><marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--lavender)"/></marker></defs>
 <g font-family="Inter, system-ui, sans-serif" fill="currentColor">
 <rect x="16" y="58" width="430" height="190" rx="16" style="fill:var(--c-obs);fill-opacity:.07;stroke:var(--c-obs);stroke-opacity:.45"/>
@@ -365,187 +380,131 @@
 <text x="551" y="177" text-anchor="middle" font-size="12" font-weight="400" fill-opacity=".7">constant</text>
 <rect x="654" y="133" width="130" height="60" rx="10" style="fill:var(--add-bg);stroke:var(--lavender)" stroke-dasharray="5 4" stroke-width="1.5"/>
 <text x="719" y="158" text-anchor="middle" font-size="14" font-weight="600" >Motor-lag lead</text>
-<text x="719" y="177" text-anchor="middle" font-size="12" font-weight="400" fill-opacity=".7">20 ms</text>
+<text x="719" y="177" text-anchor="middle" font-size="12" font-weight="400" fill-opacity=".7">20 ms, roll and pitch</text>
 <rect x="824" y="133" width="150" height="60" rx="10" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/>
 <text x="899" y="158" text-anchor="middle" font-size="14" font-weight="600" >Motors</text>
-<text x="899" y="177" text-anchor="middle" font-size="12" font-weight="400" fill-opacity=".7">lag 40&#8211;50 ms</text>
+<text x="899" y="177" text-anchor="middle" font-size="12" font-weight="400" fill-opacity=".7">lag about 50 ms</text>
 <g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#arrC)"><line x1="156" y1="158" x2="194" y2="158"/><line x1="426" y1="163" x2="484" y2="163"/><line x1="616" y1="163" x2="652" y2="163"/><line x1="784" y1="163" x2="822" y2="163"/></g>
-<rect x="226" y="8" width="170" height="34" rx="10" style="fill:var(--add-bg);stroke:var(--lavender)" stroke-dasharray="5 4" stroke-width="1.5"/>
-<text x="311" y="30" text-anchor="middle" font-size="13" font-weight="600" >Off-path integral</text>
 <rect x="226" y="276" width="170" height="34" rx="10" style="fill:var(--add-bg);stroke:var(--lavender)" stroke-dasharray="5 4" stroke-width="1.5"/>
-<text x="311" y="298" text-anchor="middle" font-size="13" font-weight="600" >Position mode</text>
-<g style="stroke:var(--lavender)" stroke-width="1.6" fill="none" marker-end="url(#arrA)"><line x1="311" y1="42" x2="311" y2="134"/><line x1="311" y1="276" x2="311" y2="220"/></g>
-<text x="406" y="30" font-size="12.5" style="fill:var(--add)">changes the off-path law</text>
-<text x="406" y="298" font-size="12.5" style="fill:var(--add)">changes only the along-path input</text>
+<text x="311" y="298" text-anchor="middle" font-size="13" font-weight="600" >Moving target</text>
+<g style="stroke:var(--lavender)" stroke-width="1.6" fill="none" marker-end="url(#arrA)"><line x1="311" y1="276" x2="311" y2="220"/></g>
+<text x="406" y="298" font-size="12.5" style="fill:var(--add)">changes only the along-path command</text>
 <path d="M490 212 Q635 232 780 212" fill="none" style="stroke:var(--lavender)" stroke-width="1.2" stroke-dasharray="3 3"/>
-<text x="635" y="244" text-anchor="middle" font-size="12.5" style="fill:var(--add)">change the torques of every channel</text>
-<rect x="640" y="276" width="26" height="16" rx="4" fill="none" stroke="currentColor" stroke-opacity=".45"/>
-<text x="674" y="289" font-size="12" fill-opacity=".75">paper&#8217;s design</text>
-<rect x="780" y="276" width="26" height="16" rx="4" style="fill:var(--add-bg);stroke:var(--lavender)" stroke-dasharray="4 3"/>
-<text x="814" y="289" font-size="12" fill-opacity=".75">added on the drone</text>
+<text x="635" y="244" text-anchor="middle" font-size="12.5" style="fill:var(--add)">change the torques the motors receive</text>
+<rect x="690" y="284" width="26" height="16" rx="4" fill="none" stroke="currentColor" stroke-opacity=".45"/>
+<text x="724" y="297" font-size="12" fill-opacity=".75">paper&#8217;s design</text>
+<rect x="826" y="284" width="26" height="16" rx="4" style="fill:var(--add-bg);stroke:var(--lavender)" stroke-dasharray="4 3"/>
+<text x="860" y="297" font-size="12" fill-opacity=".75">added on the drone</text>
 </g></svg>
 <!--/SVG:coverage-->
-    </figure>
-    <p class="cap">Position mode changes only the along-path input. The integral changes the off-path law; the trim and the lead change the torques the motors receive, so they act off the path too.</p>
-
+    </div>
+    <p class="note">The moving target changes only the along-path command. The trim and the lead change the torques that the motors receive, so they act off the path too. In each comparison, every controller had the same additions.</p>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Addition</th><th>Why the drone needed it</th><th>Acts on</th><th>Theorems</th><th>Used in</th></tr></thead>
+        <thead><tr><th>Addition</th><th>Why the drone needed it</th><th>Acts on</th><th>Used in</th></tr></thead>
         <tbody>
-          <tr><td>Torque trim</td><td>constant imbalance torque</td><td>all channels</td><td><span class="badge add">outside</span></td><td>every flight</td></tr>
-          <tr><td>Position mode<br><i style="font-weight:400;color:var(--muted)">&ldquo;hold mode&rdquo; in the videos</i></td><td>against drag, speed control alone reached 15&ndash;36&nbsp;% of the command</td><td>along the path only</td><td><span class="badge add">outside</span> <i>path guarantees intact</i></td><td>circle and sine comparisons</td></tr>
-          <tr><td>Off-path integral</td><td>steady offsets from model mismatch</td><td>off-path law</td><td><span class="badge add">outside</span></td><td>labelled flights</td></tr>
-          <tr><td>Motor-lag lead</td><td>40&ndash;50&nbsp;ms motor lag, 3&nbsp;Hz rocking</td><td>all channels</td><td><span class="badge add">outside</span></td><td>labelled flights</td></tr>
+          <tr><td>Torque trim</td><td>constant imbalance of the drone. It is the stock controller's torque, averaged with a 1&nbsp;s time constant until the takeover</td><td>roll, pitch and yaw torques</td><td>every flight</td></tr>
+          <tr><td>Moving target point</td><td>with a constant speed command, the drone reached at most about 20% of 0.2&nbsp;m/s</td><td>the along-path command</td><td>the 17&nbsp;December comparisons</td></tr>
+          <tr><td>Motor-lag lead, 20&nbsp;ms</td><td>the motors lag by about 50&nbsp;ms</td><td>roll and pitch torques</td><td>2x and 2.5x poles, and the two filmed starts above</td></tr>
         </tbody>
       </table>
     </div>
-
-    <h3>All additions together</h3>
-    <div class="player reveal" data-player>
-      <div class="bar">
-        <div class="seg" role="tablist" aria-label="Flights with all additions">
-          <button role="tab" aria-selected="true" data-src="media/hw/best_circle_wide" data-legend="path">Circle</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/best_sine_wide" data-legend="path">Sine</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/best_circle_close" data-legend="path">Circle, close-up</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/best_sine_close" data-legend="path">Sine, close-up</button>
-        </div>
-        <div class="badges"><span class="badge add">Position mode</span><span class="badge add">Integral <i>&middot; off the path</i></span><span class="badge add">Lead <i>&middot; all channels</i></span></div>
-      </div>
-      <video class="media" controls muted playsinline preload="none" poster="media/hw/best_circle_wide.jpg" aria-label="Flights with position mode, integral and lead, three controllers side by side"><source src="media/hw/best_circle_wide.mp4" type="video/mp4"></video>
-      <div class="legend" data-legend-box></div>
-      <p class="cap">The observer flies smoother, with peak body rates of 18&ndash;25&nbsp;&deg;/s instead of 33&ndash;50, and 4.3&ndash;6.9&nbsp;mm from the path. The others still hand back.</p>
-    </div>
-    <div class="outcomes">
-      <div class="oc"><b>With the observer</b><span><span class="ok">3 / 3</span> completed &middot; 4.3&ndash;6.9&nbsp;mm</span></div>
-      <div class="oc"><b>On each measurement</b><span><span class="bad">0 / 2</span> &middot; handed back after 5.5&ndash;5.8&nbsp;s</span></div>
-      <div class="oc"><b>250&nbsp;Hz, held measurement</b><span><span class="bad">0 / 2</span> &middot; handed back after 6.5&ndash;7.4&nbsp;s</span></div>
-    </div>
   </div>
 </section>
 
-<!-- ============================== 06 SIM VS DRONE ============================== -->
-<section id="simvsdrone" class="chapter tint">
+<section id="simulation">
   <div class="wrap">
-    <p class="kicker"><span class="n">06</span>Simulator vs. drone</p>
-    <h2 class="headline">The simulator predicts which flights survive.</h2>
-    <div class="player reveal" data-player>
-      <div class="bar">
-        <div class="seg" role="tablist" aria-label="Simulator vs. drone">
-          <button role="tab" aria-selected="true" data-src="media/hw/sim_vs_hw_circle" data-legend="sim" data-badges="pos">Circle</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/sim_vs_hw_sine" data-legend="sim" data-badges="pos">Sine</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/sim_vs_hw_attraction" data-legend="sim" data-badges="lead">Attraction</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/sim_vs_hw_best_circle" data-legend="sim" data-badges="pos int lead">Circle, all additions</button>
-          <button role="tab" aria-selected="false" data-src="media/hw/sim_vs_hw_best_sine" data-legend="sim" data-badges="pos int lead">Sine, all additions</button>
-        </div>
-        <div class="badges" data-badge-box></div>
-      </div>
-      <video class="media" controls muted playsinline preload="none" poster="media/hw/sim_vs_hw_circle.jpg" aria-label="Simulator on top, real flight below"><source src="media/hw/sim_vs_hw_circle.mp4" type="video/mp4"></video>
-      <div class="legend" data-legend-box></div>
-      <p class="cap">Top: CrazySim, running the same firmware, with motor lag, drag and dropouts fitted to the logs. Bottom: the drone. <b>13 of 13</b> outcomes match; the exact hand-back times do not.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 07 IN SIMULATION ============================== -->
-<section id="simulation" class="chapter">
-  <div class="wrap">
-    <p class="kicker"><span class="n">07</span>In simulation</p>
-    <h2 class="headline">With camera noise, prediction is what matters.</h2>
-    <div class="paperfig reveal">
-      <img class="figimg" src="media/sim/camera_rate_vs_multirate.png" alt="Top view and errors of TFL at the 30 Hz camera rate, which crashes at 19.5 s, and observer-based TFL at 250 Hz, which completes." loading="lazy">
-      <p class="cap">CrazySim, 30&nbsp;Hz camera, 10&nbsp;mm noise, 0.2&nbsp;m/s. TFL at the camera rate (dashed) crashes at 19.5&nbsp;s; observer-based TFL (solid) completes at 4.1&nbsp;mm.</p>
-    </div>
-    <div class="pair">
-      <p><b>Rate.</b> Evaluated at the camera rate, TFL crashes at every noise level from 15&nbsp;mm and at 0.1&nbsp;m/s; with the observer at 250&nbsp;Hz it completes every noise level up to 0.5&nbsp;m/s.</p>
-      <p><b>Prediction.</b> At the same 250&nbsp;Hz, model-based prediction cuts the path RMS 3.6&ndash;6.8&times; against held camera differences; the fixed-gain observer matches a Kalman predictor.</p>
-    </div>
+    <p class="kicker">Simulation</p>
+    <h2 class="headline">With camera noise, holding the last position is no longer enough.</h2>
     <div class="table-wrap">
-      <table style="min-width:0">
-        <thead><tr><th>Estimator, all at 250&nbsp;Hz</th><th>0.2&nbsp;m/s</th><th>0.3&nbsp;m/s</th></tr></thead>
+      <table class="results">
+        <thead><tr><th>Depth noise radius</th><th>none</th><th>4&nbsp;mm</th><th>10&nbsp;mm</th><th>20&nbsp;mm</th></tr></thead>
         <tbody>
-          <tr><td>Held camera differences<sup>&dagger;</sup></td><td class="num">26.6&nbsp;mm</td><td class="num">27.6&nbsp;mm</td></tr>
-          <tr><td>Fixed-gain observer, q&nbsp;=&nbsp;0.7</td><td class="num">3.9&nbsp;mm</td><td class="num">5.7&nbsp;mm</td></tr>
-          <tr><td>Kalman predictor</td><td class="num">4.1&nbsp;mm</td><td class="num">5.2&nbsp;mm</td></tr>
-          <tr><td>Fixed-gain observer, q&nbsp;=&nbsp;0.8</td><td class="num">4.2&nbsp;mm</td><td class="num">7.7&nbsp;mm</td></tr>
+          <tr><td>Observer</td><td class="num">6/6</td><td class="num">6/6</td><td class="num">6/6</td><td class="num">6/6</td></tr>
+          <tr><td>Held</td><td class="num">6/6</td><td class="num">6/6</td><td class="num">3/6</td><td class="num">0/6</td></tr>
+          <tr><td>30&nbsp;Hz</td><td class="num">2/6</td><td class="num">0/6</td><td class="num">0/6</td><td class="num">0/6</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="cap">Path RMS at 10&nbsp;mm camera noise, mean of two held-out seeds. <sup>&dagger;</sup>Some runs exceeded calibration limits.</p>
-    <figure class="reveal" style="margin:34px 0 0">
-      <video class="media" controls muted playsinline preload="none" poster="media/nominal_convergence_poster.png" aria-label="CrazySim: takeoff and convergence to the circle"><source src="media/nominal_convergence.mp4" type="video/mp4"></video>
-      <p class="cap">CrazySim: takeoff and convergence to the circle with the observer, 30&nbsp;Hz positions.</p>
+    <p class="note">Completed / flown, as in Table&nbsp;I of the paper. CrazySim with physical parameters identified from the flights and a 30&nbsp;Hz camera: intervals 33.3 &plusmn; 3&nbsp;ms, noise uniform in an ellipsoid with four times the sideways radius in depth, added to 0.2&nbsp;mm of base noise. Design poles, moving target point, circle and sine, three seeds each. With 1.5x poles, the observer completes only up to 4&nbsp;mm of depth noise.</p>
+
+    <div class="block">
+      <h3>Rate and prediction</h3>
+      <img class="figimg narrow" src="media/sim/camera_rate_vs_multirate.png" alt="Top view and errors of TFL at the 30 Hz camera rate, which fails at 19.5 s, and observer-based TFL at 250 Hz, which completes." loading="lazy">
+      <p class="note">CrazySim's default vehicle, the paper's speed law, 30&nbsp;Hz camera, 10&nbsp;mm noise, 0.2&nbsp;m/s commanded. TFL at the camera rate (dashed) fails at 19.5&nbsp;s. Observer-based TFL (solid) completes at 4.1&nbsp;mm.</p>
+      <div class="two">
+        <div><h3>Rate</h3><p>At the camera rate, TFL fails at every noise level from 15&nbsp;mm and at 0.1&nbsp;m/s. With the observer at 250&nbsp;Hz, it completes every noise level up to 20&nbsp;mm at speeds up to 0.5&nbsp;m/s, and fails above that. One flight per setting.</p></div>
+        <div><h3>Prediction</h3><p>At the same 250&nbsp;Hz, model-based prediction cuts the path RMS 3.6 to 6.8 times against held camera differences. A Kalman predictor does about as well as the observer with q&nbsp;=&nbsp;0.7, and better than with q&nbsp;=&nbsp;0.8 at 0.3&nbsp;m/s.</p></div>
+      </div>
+      <div class="table-wrap">
+        <table class="results">
+          <thead><tr><th>Estimator, all at 250&nbsp;Hz</th><th>0.2&nbsp;m/s</th><th>0.3&nbsp;m/s</th></tr></thead>
+          <tbody>
+            <tr><td>Held camera differences<sup>&dagger;</sup></td><td class="num">26.6&nbsp;mm</td><td class="num">27.6&nbsp;mm</td></tr>
+            <tr><td>Fixed-gain observer, q&nbsp;=&nbsp;0.7</td><td class="num">3.9&nbsp;mm</td><td class="num">5.7&nbsp;mm</td></tr>
+            <tr><td>Kalman predictor</td><td class="num">4.1&nbsp;mm</td><td class="num">5.2&nbsp;mm</td></tr>
+            <tr><td>Fixed-gain observer, q&nbsp;=&nbsp;0.8</td><td class="num">4.2&nbsp;mm</td><td class="num">7.7&nbsp;mm</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Path RMS at 10&nbsp;mm camera noise, mean of two seeds that were not used for tuning. The speeds in the header are commands. The achieved speeds were 0.13-0.14 and 0.20-0.21&nbsp;m/s. <sup>&dagger;</sup>Some runs exceeded calibration limits.</p>
+    </div>
+    <figure class="player">
+      <video class="clip" muted loop playsinline preload="none" poster="media/nominal_convergence_poster.png" aria-label="CrazySim: takeoff and convergence to the circle"><source src="media/nominal_convergence.mp4" type="video/mp4"></video>
+      <figcaption>CrazySim without drag or motor lag: takeoff and convergence to the circle with the observer, 30&nbsp;Hz positions.</figcaption>
     </figure>
   </div>
 </section>
 
-<!-- ============================== CODE ============================== -->
-<section id="code" class="chapter tint">
-  <div class="wrap">
-    <p class="kicker">Code</p>
-    <div class="code-row">
-      <p class="narrow" style="margin:0">The observer and TFL in the Crazyflie firmware, the flight scripts, the simulator setup and the analysis will be released here.</p>
-      <a class="btn" href="https://github.com/gradslab/multirate-tfl">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.7 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z" fill="currentColor"/></svg>gradslab/multirate-tfl</a>
-    </div>
+<section id="code" class="band">
+  <div class="wrap coderow">
+    <p>The observer and TFL in the Crazyflie firmware, the flight scripts, the simulator setup and the analysis will be released here.</p>
+    <a class="btn solid" href="https://github.com/gradslab/multirate-tfl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17 4.7 18 5 18 5c.7 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.7 18.3.5 12 .5z" fill="currentColor"/></svg>gradslab/multirate-tfl</a>
   </div>
 </section>
 
 </main>
 
-<footer>
-  <div class="wrap">
-    <p>Maryam Mahmood, Adeel Akhtar, Usman Ali &middot; 2026</p>
-    <p>Flight videos, figures and this page were prepared with help from Claude.</p>
-  </div>
-</footer>
+<footer><div class="wrap">
+  <p>Maryam Mahmood, Adeel Akhtar, Usman Ali, 2026</p>
+  <p>Flight videos, figures and this page were prepared with help from Claude.</p>
+  <p>Updated on 28 December 2026 with the flights of 17 December.</p>
+</div></footer>
 
 <script>
-  var LEGENDS = {
-    path: '<span><i class="sw dash"></i>prescribed path</span><span><i class="sw flown"></i>flown with TFL (Lighthouse)</span><span><i class="sw x">&times;</i>hand-back</span><span><i class="sw roll"></i>roll rate</span><span><i class="sw pitch"></i>pitch rate</span><span><i class="sw limit"></i>&plusmn;60&nbsp;&deg;/s limit</span><span>last 1.5&nbsp;s before a hand-back repeated at &frac14; speed</span>',
-    plot: '<span><i class="sw dash"></i>prescribed path</span><span><i class="sw flown"></i>flown with TFL (Lighthouse)</span><span><i class="sw grey"></i>after the hand-back</span><span><i class="sw x">&times;</i>hand-back</span>',
-    attract: '<span><i class="sw dash"></i>prescribed circle</span><span><i class="sw flown"></i>flown with TFL; height error below</span><span><i class="sw theo"></i>theorem, same start</span><span>first 2&nbsp;s repeated at &frac14; speed</span>',
-    sim: '<span><i class="sw dash"></i>prescribed path</span><span><i class="sw flown"></i>flown with TFL, in each controller\'s colour</span><span><i class="sw grey"></i>after the hand-back</span><span>top: simulator &middot; bottom: drone</span>'
-  };
-  var BADGES = {
-    pos: '<span class="badge add">Position mode <i>&middot; along the path only</i></span>',
-    int: '<span class="badge add">Integral <i>&middot; off the path</i></span>',
-    lead: '<span class="badge add">Motor-lag lead <i>&middot; all channels</i></span>'
-  };
+(function () {
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches, clips = document.querySelectorAll('video.clip');
+  function play(v) { var p = v.play(); if (p) p.catch(function () { v.controls = true; }); }
+  /* a clip starts when it scrolls into view and pauses when it leaves; the controls show on hover, focus or tap */
+  clips.forEach(function (v) {
+    v.tabIndex = 0;
+    if (still) { v.controls = true; return; }
+    ['pointerenter', 'focus'].forEach(function (e) { v.addEventListener(e, function () { v.controls = true; }); });
+    ['pointerleave', 'blur'].forEach(function (e) { v.addEventListener(e, function () { v.controls = false; }); });
+    v.addEventListener('pause', function () { if (v.controls) v.dataset.stopped = '1'; });
+    v.addEventListener('play', function () { delete v.dataset.stopped; });
+  });
+  if (!still) {
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          var v = e.target; v.dataset.seen = e.isIntersecting ? '1' : '';
+          if (e.isIntersecting) { if (!v.dataset.stopped) play(v); } else if (!v.paused) { v.controls = false; v.pause(); }
+        });
+      }, { threshold: 0.3 });
+      clips.forEach(function (v) { io.observe(v); });
+    } else clips.forEach(play);
+  }
   document.querySelectorAll('[data-player]').forEach(function (p) {
     var v = p.querySelector('video'), bs = p.querySelectorAll('.seg button');
-    var lg = p.querySelector('[data-legend-box]'), bb = p.querySelector('[data-badge-box]');
-    function show(b, load) {
+    bs.forEach(function (b) { b.addEventListener('click', function () {
+      if (b.getAttribute('aria-selected') === 'true') return;
       bs.forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
-      if (lg) lg.innerHTML = LEGENDS[b.dataset.legend] || '';
-      if (bb) bb.innerHTML = (b.dataset.badges || '').split(' ').map(function (k) { return BADGES[k] || ''; }).join('');
-      if (!load) return;
-      var playing = !v.paused;
-      v.poster = b.dataset.src + '.jpg';
-      v.querySelector('source').src = b.dataset.src + '.mp4';
-      v.load();
-      if (playing) v.play().catch(function () {});
-    }
-    bs.forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('aria-selected') !== 'true') show(b, true); }); });
-    show(p.querySelector('.seg button[aria-selected="true"]'), false);
+      v.poster = b.dataset.src + '.jpg'; v.querySelector('source').src = b.dataset.src + '.mp4'; delete v.dataset.stopped; v.load();
+      if (!still) play(v);
+    }); });
   });
-  var links = {}, toc = document.querySelectorAll('.toc a');
-  toc.forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        toc.forEach(function (a) { a.classList.remove('is-on'); });
-        if (links[e.target.id]) links[e.target.id].classList.add('is-on');
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-    Object.keys(links).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
-    var rv = new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px' });
-    document.querySelectorAll('.reveal').forEach(function (el) { rv.observe(el); });
-  } else {
-    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
-  }
+})();
 </script>
 </body>
 </html>
