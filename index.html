@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=1228d">
+<link rel="stylesheet" href="assets/style.css?v=1229a">
 </head>
 <body>
 
@@ -138,13 +138,13 @@
           <tbody>
             <tr><td>Circle, 1.5x poles</td><td class="num">1/1 (9.8&nbsp;mm)</td><td class="num">1/2 (5.5&nbsp;mm, 10.1&nbsp;s)</td><td class="num">0/1 (19.2&nbsp;s)</td></tr>
             <tr><td>Sine, 1.5x poles</td><td class="num">1/1 (9.1&nbsp;mm)</td><td class="num">1/1 (7.6&nbsp;mm)</td><td class="num">0/2 (2.1&nbsp;s)<sup>*</sup></td></tr>
-            <tr><td>Start 10&nbsp;cm above, 1.5x poles</td><td class="num">1/1 (1.2&nbsp;s)<sup>&dagger;</sup></td><td class="num">2/2 (3.6, 6.7&nbsp;s)<sup>&dagger;</sup></td><td class="num">-</td></tr>
+            <tr><td>Start 10&nbsp;cm above, 1.5x poles</td><td class="num">1/1 (7.1&nbsp;mm)<sup>&dagger;</sup></td><td class="num">2/2 (6.2, 6.0&nbsp;mm)<sup>&dagger;</sup></td><td class="num">-</td></tr>
             <tr><td>Circle, 2x poles and lead</td><td class="num">2/2 (4.7, 4.2&nbsp;mm)</td><td class="num">0/2 (9.5, 11.5&nbsp;s)</td><td class="num">-</td></tr>
             <tr><td>Circle, 2.5x poles and lead</td><td class="num">2/2 (4.6, 3.8&nbsp;mm)</td><td class="num">0/2 (3.1, 3.2&nbsp;s)</td><td class="num">-</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">Completed / flown. In parentheses: the RMS distance from the path of completed flights, or the time under TFL before the drone was handed back to the stock controller. <sup>*</sup>One of the two flights was not logged. The operator reported its hand-back. <sup>&dagger;</sup>Time until the height error stayed within 10&nbsp;mm in the first 10&nbsp;s. Times shown in the videos can differ from the table by 0.1&nbsp;s.</p>
+      <p class="note">Completed / flown. In parentheses: the RMS distance from the path of completed flights, or the time under TFL before the drone was handed back to the stock controller. <sup>*</sup>One of the two flights was not logged. The operator reported its hand-back. <sup>&dagger;</sup>RMS from 10&nbsp;s after the takeover. Same numbers as in Table&nbsp;IV of the paper. Times shown in the videos can differ from the table by 0.1&nbsp;s.</p>
       <details>
         <summary>Flight setup</summary>
         <dl class="specs">
@@ -169,10 +169,10 @@
 
 <section id="law" class="band">
   <div class="wrap">
-    <p class="kicker">The law alone</p>
-    <h2 class="headline">With the paper's law alone, the drone returns to the circle nearly as fast as the ideal model predicts.</h2>
-    <img class="figimg" src="media/fig/attraction_paper_law.png" alt="Height error after TFL takes over 11 cm above and 10 cm below the circle, against the curve of the ideal model; below, the distance from the circle from 3 s to 20 s, RMS 9.8 mm and 5.1 mm." loading="lazy">
-    <p class="note">Only the torque trim was added. TFL takes over 11&nbsp;cm above or 10&nbsp;cm below the circle, with the observer, 1.5x poles and the speed along the path set to zero. <b>10% of the height error is left after 0.58 and 0.59&nbsp;s</b> (ideal model 0.50&nbsp;s). The drone then stays <b>5-10&nbsp;mm</b> from the circle (RMS). The overshoot is 42% and 19%, against 14% in the ideal model. The motors' lag, which the model leaves out, is one likely reason. Flown on 14&nbsp;December, when the firmware could still use the same position twice.</p>
+    <p class="kicker">The autonomous law alone</p>
+    <h2 class="headline">With the autonomous law alone, the drone returns to the circle nearly as fast as the ideal model predicts.</h2>
+    <img class="figimg" src="media/fig/attraction_autonomous_law.png" alt="Height error after TFL takes over 11.0 cm above and 9.7 cm below the circle, against the curve of the ideal model; below, the distance from the circle from 3 s to 20 s, RMS 9.8 mm and 5.1 mm." loading="lazy">
+    <p class="note">The autonomous law asks for a constant speed along the path. Only the torque trim was added. TFL takes over 11.0&nbsp;cm above or 9.7&nbsp;cm below the circle, with the observer, 1.5x poles and the speed along the path set to zero (Fig.&nbsp;5 of the paper). <b>10% of the height error is left after 0.58 and 0.59&nbsp;s</b> (ideal model 0.50&nbsp;s). The drone then stays <b>5-10&nbsp;mm</b> from the circle (RMS). The overshoot is 42% and 19%, against 14% in the ideal model. The motors' lag, which the model leaves out, is one likely reason. Flown on 14&nbsp;December, when the firmware could still use the same position twice.</p>
     <div class="block">
       <figure class="player" data-player>
         <div class="bar"><div class="seg" role="tablist" aria-label="Start 10 cm above and below the circle, view"><button role="tab" aria-selected="true" data-src="media/hw/attraction_wide">Whole circle</button><button role="tab" aria-selected="false" data-src="media/hw/attraction_close">Close-up</button></div><div class="tags"><span class="tag">Motor-lag lead <i>roll and pitch</i></span></div></div>
@@ -182,8 +182,8 @@
       </figure>
     </div>
     <div class="two">
-      <div><h3>Why a moving target</h3><p>With the paper's law at 0.2&nbsp;m/s, the drone stayed 2-3&nbsp;cm from the circle but reached at most about 20% of that speed. These were three flights without added noise, with along-path poles at -4, because -3 tripped the safety limits. The comparison flights therefore follow a target point that moves along the path.</p></div>
-      <div><h3>What the theorem covers</h3><p>The ideal model, with a constant speed along the path. For the moving target, a corollary covers the distance from the path, but not the motion along it. The torque trim and the lead count only as bounded errors, and the motors' lag is outside.</p></div>
+      <div><h3>Why a moving target</h3><p>With the autonomous law at 0.2&nbsp;m/s, the drone stayed 2-3&nbsp;cm from the circle but reached at most about 20% of that speed. These were three flights without added noise, with along-path poles at -4, because -3 triggered the safety hand-back. The comparison flights therefore follow a target point that moves along the path.</p></div>
+      <div><h3>What the theory covers</h3><p>Theorem&nbsp;5 covers the autonomous law in the ideal model. For the moving target, Corollary&nbsp;6 covers the distance from the path, but not the motion along it. The torque trim and the lead count only as bounded errors, and the motors' lag is outside.</p></div>
     </div>
   </div>
 </section>
@@ -365,7 +365,7 @@
 <section id="additions" class="band">
   <div class="wrap">
     <p class="kicker">Added on the drone</p>
-    <h2 class="headline">Three additions on top of the paper's law, outside its theorems.</h2>
+    <h2 class="headline">Three additions for the flights. The theory covers only part of them.</h2>
     <div class="fig scroll">
 <!--SVG:coverage-->
 <svg viewBox="0 44 1000 274" role="img" aria-label="The theorems cover the observer and the TFL law with ideal actuators. The moving target feeds only the along-path channel. The torque trim and the motor-lag lead sit between the law and the motors and change the torques.">
@@ -433,33 +433,67 @@
         </tbody>
       </table>
     </div>
-    <p class="note">Completed / flown, as in Table&nbsp;I of the paper. CrazySim with physical parameters identified from the flights and a 30&nbsp;Hz camera: intervals 33.3 &plusmn; 3&nbsp;ms, noise uniform in an ellipsoid with four times the sideways radius in depth, added to 0.2&nbsp;mm of base noise. Design poles, moving target point, circle and sine, three seeds each. With 1.5x poles, the observer completes only up to 4&nbsp;mm of depth noise.</p>
+    <p class="note">Completed / flown, as in Table&nbsp;II of the paper. CrazySim, with the physics engine MuJoCo, physical parameters identified from the flights and a 30&nbsp;Hz camera: intervals 33.3 &plusmn; 3&nbsp;ms, noise uniform in an ellipsoid with four times the sideways radius in depth, added to 0.2&nbsp;mm of base noise. Design poles, moving target point, circle and sine, three seeds each. With 1.5x poles, the observer completes only up to 4&nbsp;mm of depth noise.</p>
 
     <div class="block">
-      <h3>Rate and prediction</h3>
-      <img class="figimg narrow" src="media/sim/camera_rate_vs_multirate.png" alt="Top view and errors of TFL at the 30 Hz camera rate, which fails at 19.5 s, and observer-based TFL at 250 Hz, which completes." loading="lazy">
-      <p class="note">CrazySim's default vehicle, the paper's speed law, 30&nbsp;Hz camera, 10&nbsp;mm noise, 0.2&nbsp;m/s commanded. TFL at the camera rate (dashed) fails at 19.5&nbsp;s. Observer-based TFL (solid) completes at 4.1&nbsp;mm.</p>
+      <h3>With and without the observer</h3>
+      <img class="figimg" src="media/sim/with_without_observer.jpg" alt="MuJoCo simulation of the circle with the proposed observer, on held measurements and at the 30 Hz camera rate, with the distance from the circle below each. The observer stays at 4.2 mm RMS, held measurements at 28.0 mm, and at 30 Hz control is lost after 19.5 s." loading="lazy">
+      <p class="note">Fig.&nbsp;4 of the paper. MuJoCo simulation of CrazySim's default vehicle with the autonomous law, a 30&nbsp;Hz camera with position errors of up to 10&nbsp;mm, and 0.2&nbsp;m/s commanded. With the observer, the drone stays 4.2&nbsp;mm from the circle (RMS), against 28.0&nbsp;mm on held measurements. At the camera rate, control is lost after 19.5&nbsp;s.</p>
       <div class="two">
         <div><h3>Rate</h3><p>At the camera rate, TFL fails at every noise level from 15&nbsp;mm and at 0.1&nbsp;m/s. With the observer at 250&nbsp;Hz, it completes every noise level up to 20&nbsp;mm at speeds up to 0.5&nbsp;m/s, and fails above that. One flight per setting.</p></div>
-        <div><h3>Prediction</h3><p>At the same 250&nbsp;Hz, model-based prediction cuts the path RMS 3.6 to 6.8 times against held camera differences. A Kalman predictor does about as well as the observer with q&nbsp;=&nbsp;0.7, and better than with q&nbsp;=&nbsp;0.8 at 0.3&nbsp;m/s.</p></div>
+        <div><h3>Prediction</h3><p>At the same 250&nbsp;Hz, model-based prediction cuts the path RMS 3.6 to 6.8 times against held measurements. A Kalman predictor does about as well as the observer with q&nbsp;=&nbsp;0.7, and better than with q&nbsp;=&nbsp;0.8 at 0.3&nbsp;m/s.</p></div>
       </div>
       <div class="table-wrap">
         <table class="results">
           <thead><tr><th>Estimator, all at 250&nbsp;Hz</th><th>0.2&nbsp;m/s</th><th>0.3&nbsp;m/s</th></tr></thead>
           <tbody>
-            <tr><td>Held camera differences<sup>&dagger;</sup></td><td class="num">26.6&nbsp;mm</td><td class="num">27.6&nbsp;mm</td></tr>
+            <tr><td>Held measurements<sup>&dagger;</sup></td><td class="num">26.6&nbsp;mm</td><td class="num">27.6&nbsp;mm</td></tr>
             <tr><td>Fixed-gain observer, q&nbsp;=&nbsp;0.7</td><td class="num">3.9&nbsp;mm</td><td class="num">5.7&nbsp;mm</td></tr>
             <tr><td>Kalman predictor</td><td class="num">4.1&nbsp;mm</td><td class="num">5.2&nbsp;mm</td></tr>
             <tr><td>Fixed-gain observer, q&nbsp;=&nbsp;0.8</td><td class="num">4.2&nbsp;mm</td><td class="num">7.7&nbsp;mm</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">Path RMS at 10&nbsp;mm camera noise, mean of two seeds that were not used for tuning. The speeds in the header are commands. The achieved speeds were 0.13-0.14 and 0.20-0.21&nbsp;m/s. <sup>&dagger;</sup>Some runs exceeded calibration limits.</p>
+      <p class="note">Table&nbsp;I of the paper. Path RMS at 10&nbsp;mm camera noise, mean of two seeds that were not used for tuning. The speeds in the header are commands. The achieved speeds were 0.13-0.14 and 0.20-0.21&nbsp;m/s. <sup>&dagger;</sup>Some runs exceeded calibration limits.</p>
+    </div>
+    <div class="block" id="sim-hardware">
+      <h3>Simulation against hardware</h3>
+      <img class="figimg" src="media/sim/circle_simulation_vs_hardware.jpg" alt="The circle at 2.5x poles in MuJoCo simulation and in flight, with the proposed observer and without it, with the body rate and the distance from the path over time. With the observer the drone completes the circle in both, without it the drone is handed back to the stock controller after 0.5 s in simulation and 3.1 s in flight." loading="lazy">
+      <p class="note">Fig.&nbsp;6 of the paper. The circle at 2.5x poles with the lead. With the observer, the drone completes the test, 2.7&nbsp;mm from the path in simulation and 4.6&nbsp;mm on hardware (RMS). Without the observer, here on held measurements, it is handed back to the stock controller after 0.5&nbsp;s in simulation and 3.1&nbsp;s on hardware.</p>
+      <img class="figimg narrow" src="media/sim/sine_simulation_vs_hardware.jpg" alt="The vertical sine with the proposed observer in MuJoCo simulation and in flight, with the distance from the path below, 6.4 mm RMS in simulation and 9.1 mm in flight." loading="lazy">
+      <p class="note">Fig.&nbsp;8 of the paper. The vertical sine with the proposed observer, 1.5x poles. It stays 6.4&nbsp;mm from the path in simulation and 9.1&nbsp;mm on hardware (RMS).</p>
+      <p>We fitted the simulator to earlier flights and tested it on the 19 comparison flights, which were not used for the fit. The outcomes agree for <b>10 of the 12 combinations</b> of controller and setting. The simulator is too optimistic for held measurements on the circle at 1.5x and 2x, and it generally predicts smaller path errors with the observer.</p>
+      <div class="table-wrap">
+        <table class="results">
+          <thead><tr><th>Setting</th><th>Observer, simulated</th><th>Observer, flown</th><th>Held, simulated</th><th>Held, flown</th></tr></thead>
+          <tbody>
+            <tr><td>Circle, 1.5x</td><td class="num">1/1 (8.1)</td><td class="num">1/1 (9.8)</td><td class="num">1/1 (6.5)</td><td class="num">1/2 (5.5)</td></tr>
+            <tr><td>Sine, 1.5x</td><td class="num">1/1 (6.4)</td><td class="num">1/1 (9.1)</td><td class="num">1/1 (5.3)</td><td class="num">1/1 (7.6)</td></tr>
+            <tr><td>Start 10&nbsp;cm above, 1.5x</td><td class="num">1/1 (18%)</td><td class="num">1/1 (26%)</td><td class="num">1/1 (38%)</td><td class="num">2/2 (43, 31%)</td></tr>
+            <tr><td>Circle, 2x and lead</td><td class="num">3/3 (3.5-4.1)</td><td class="num">2/2 (4.2, 4.7)</td><td class="num">2/3 (6.7, 8.7)</td><td class="num">0/2</td></tr>
+            <tr><td>Circle, 2.5x and lead</td><td class="num">3/3 (2.6-2.7)</td><td class="num">2/2 (3.8, 4.6)</td><td class="num">0/3</td><td class="num">0/2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Table&nbsp;V of the paper. Completed / flown. In parentheses: the RMS distance from the path in mm, or the height overshoot for the start 10&nbsp;cm above. Measurement-rate TFL at 1.5x was handed back after 0.7&nbsp;s in simulation and 19.2&nbsp;s on hardware on the circle, and after 1.6 and 2.1&nbsp;s on the sine.</p>
+    </div>
+    <div class="block">
+      <h3>Nominal flight</h3>
+      <img class="figimg narrow" src="media/sim/nominal_flight.jpg" alt="MuJoCo simulation of the nominal flight from take-off to the circle, with the distance from the path and the observer error on a logarithmic scale." loading="lazy">
+      <p class="note">Fig.&nbsp;3 of the paper. Without camera noise or drag and with nearly ideal motors, the drone approaches the circle as fast as the theory predicts and stays 0.05&nbsp;mm from it (RMS).</p>
     </div>
     <figure class="player">
       <video class="clip" muted loop playsinline preload="none" poster="media/nominal_convergence_poster.png" aria-label="CrazySim: takeoff and convergence to the circle"><source src="media/nominal_convergence.mp4" type="video/mp4"></video>
       <figcaption>CrazySim without drag or motor lag: takeoff and convergence to the circle with the observer, 30&nbsp;Hz positions.</figcaption>
     </figure>
+    <div class="block">
+      <h3>A more complex path: the circle with a sine height</h3>
+      <figure class="player">
+        <video class="clip" muted loop playsinline preload="none" poster="media/sim/wavy_circle.jpg" aria-label="MuJoCo simulation: with the observer, the drone follows a circle whose height follows a sine"><source src="media/sim/wavy_circle.mp4" type="video/mp4"></video>
+        <figcaption>MuJoCo simulation with the proposed observer. Yellow: prescribed path. Blue: path flown.</figcaption>
+      </figure>
+      <p class="note">The horizontal path is the circle of 0.4&nbsp;m radius, and the height is z&nbsp;=&nbsp;h&nbsp;+&nbsp;A&nbsp;sin(2&pi;(x&nbsp;&minus;&nbsp;c<sub>1</sub>)/&lambda;) with A&nbsp;=&nbsp;0.15&nbsp;m and &lambda;&nbsp;=&nbsp;0.8&nbsp;m. The drone moves at 0.2&nbsp;m/s along the horizontal circle. Observer, gains (1.5x) and fitted simulator are the same as for the flights. All three simulated flights were completed, 6.7-7.8&nbsp;mm RMS from the path. This path was tested in simulation only.</p>
+    </div>
   </div>
 </section>
 
@@ -475,7 +509,7 @@
 <footer><div class="wrap">
   <p>Maryam Mahmood, Adeel Akhtar, Usman Ali, 2026</p>
   <p>Flight videos, figures and this page were prepared with help from Claude.</p>
-  <p>Updated on 28 December 2026 with the flights of 17 December.</p>
+  <p>Updated on 29 December 2026.</p>
 </div></footer>
 
 <script>
